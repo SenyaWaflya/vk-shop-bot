@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Магазин смартфонов · Покупатель</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142c44;background:#eff3f8;font:17px/1.42 system-ui,sans-serif}
+main{width:min(100%,760px);margin:auto;height:100dvh;display:flex;flex-direction:column;background:#fff;box-shadow:0 6px 45px #1430530e}
+header,form{display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:1px solid #dfe7ef}
+header b{font-size:20px}small{display:block;color:#546984;font-size:14px}
+mark{font-weight:bold;font-size:14px;margin-left:auto;color:#16604d;background:#e6f4f0;border-radius:20px;padding:6px 12px}
+.logo{height:45px;width:45px;display:grid;place-items:center;background:#1262b2;color:white;border-radius:14px}
+section{overflow:auto;flex:1;padding:20px 24px 12px}article{width:min(82%,490px);margin-bottom:20px}
+.msg,.me{padding:13px 18px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px 16px 16px 3px;background:#f0f4f8}
+.me{background:#dcecff;width:fit-content;max-width:85%;margin:16px 0 16px auto;border-radius:16px 16px 3px 16px}
+img{display:block;max-height:160px;max-width:100%;margin:0 auto 10px}
+button,a,label{border-radius:10px;color:#17599c;background:#e8f1fc;border:0;text-decoration:none;padding:10px 14px;cursor:pointer;font:600 16px system-ui;text-align:center}
+button:hover,a:hover{filter:brightness(.94)}article button,article a{display:block;width:100%;margin-top:5px}
+.primary,form button{background:#1568c3;color:white}.positive,a{background:#13765b;color:white}.negative{background:#faeeee;color:#a12e36}
+form{border-top:1px solid #dfe7ef;padding:14px 20px;gap:8px}input{min-width:0;padding:10px 14px;border:1px solid #c8d6e5;border-radius:12px;font:inherit;flex:1}
+</style>
+<main><header><div class="logo"><svg width="25" height="27" viewBox="0 0 25 27" fill="none" stroke="white" stroke-width="2"><rect x="5" y="1" width="15" height="25" rx="4"/><path d="M10 22h5"/></svg></div>
+<div><b>Магазин смартфонов</b><small>Покупатель · обработчики VK</small></div><mark>Локальный стенд</mark></header>
+<section aria-live="polite"></section>
+<form><input placeholder="Сообщение" aria-label="Сообщение" maxlength="4000"><button>Отправить</button></form></main>
+<script>
+const log=document.querySelector('section'),input=document.querySelector('input'),form=document.querySelector('form');
+function add(parent,tag,cls,text){const x=document.createElement(tag);x.className=cls;x.textContent=text;parent.append(x);return x}
+let busy=false;
+async function send(text,payload,photo){
+ if(busy)return;busy=true;
+ if(text)add(log,'div','me',text);
+ try{
+ const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,payload,photo})});
+ if(!r.ok)throw Error();
+ const data=await r.json(), wrap=add(log,'article','',''),msg=add(wrap,'div','msg',data.text);
+ if(data.photo){const img=new Image();img.onload=()=>log.scrollTop=log.scrollHeight;img.src=data.photo;msg.prepend(img)}
+ for(const {action:a,color} of data.buttons){
+ if(a.type==='open_link'){const link=add(wrap,'a','',a.label);link.target='_blank';link.rel='noopener';link.href=a.link}
+ else add(wrap,'button',color,a.label).onclick=()=>send(a.label,a.payload)
+ }
+ }catch{add(log,'div','msg','Не удалось получить ответ. Проверьте соединение и формат данных.')}
+ finally{busy=false;log.scrollTop=log.scrollHeight}
+}
+form.onsubmit=e=>{e.preventDefault();if(input.value.trim()){send(input.value.trim());input.value=''}};
+const file=document.querySelector('#file');
+if(file)file.onchange=()=>{const f=file.files[0];if(!f)return;if(f.size>5242880){alert('Лимит 5 МБ');return}const reader=new FileReader();reader.onload=()=>send('Фотография',null,reader.result.split(',')[1]);reader.readAsDataURL(f);file.value=''};
+send('');
+</script></html>
