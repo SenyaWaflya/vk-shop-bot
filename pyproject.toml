@@ -1,0 +1,24 @@
+[project]
+name = "vk-shop-bot"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "httpx>=0.28.1", "pydantic-settings>=2.12", "fastapi>=0.128","uvicorn>=0.40"
+]
+
+[dependency-groups]
+dev = ["pytest>=8.4","pytest-asyncio>=1.0","ruff>=0.14"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","UP","B"]
+ignore = ["B008"]
+[tool.ruff.format]
+quote-style = "single"
